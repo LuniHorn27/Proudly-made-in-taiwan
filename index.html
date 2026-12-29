@@ -80,6 +80,8 @@ body{overflow-wrap:anywhere}.bar h2{min-width:0}.chips button{min-height:44px;ma
 @media(max-width:640px){.pager{gap:8px 4px}.pager .pn2{order:1;flex:1 1 40%}}
 #up{position:fixed;right:16px;bottom:16px;z-index:5;min-height:44px;padding:0 16px;border:1px solid #7b848c;border-radius:22px;background:#fff;font-weight:700;box-shadow:0 2px 8px #1f232826}#up[hidden]{display:none}footer{padding-bottom:84px}
 #t:focus{outline:0}
+/* 最近搜尋：只留一行，放不下的詞不顯示 */
+.hero .hot{flex-wrap:nowrap;max-width:640px}.hs{display:flex;flex-wrap:wrap;gap:inherit;flex:0 1 auto;min-width:0;max-height:44px;overflow:hidden}.hs button{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs button:focus-visible{outline-offset:-3px}.hot>span,.hero .hot #hx{flex:none;display:inline-flex;align-items:center;min-height:44px;font-weight:400;color:#d5e8e0}.hero .hot #hx{text-decoration:underline;text-underline-offset:4px}@media(pointer:coarse){.hot>span{padding-left:6px}}@media(max-width:640px){.hero .hot{column-gap:4px}.hs{gap:0 6px}.hot>span,.hero .hot #hx{font-size:.88rem}}
 /* 搜尋框的清除按鈕：有字才出現，蓋掉瀏覽器自帶的小叉叉 */
 .box{position:relative}.box #q{padding-right:56px}#q::-webkit-search-cancel-button{display:none}#qx{position:absolute;right:4px;top:50%;translate:0 -50%;width:46px;height:46px;border:0;border-radius:4px;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}#qx svg{box-sizing:content-box;padding:8px;border-radius:50%;background:#0f5a43}#q:placeholder-shown+#qx{display:none}#qx:hover svg{background:#0b4635}.hero #qx:focus-visible{outline:2px solid #0f5a43;outline-offset:-3px}
 .nc{color:var(--sub);font-size:.9rem;line-height:1.5;margin-top:6px}
@@ -183,9 +185,16 @@ const url=()=>{const p=new URLSearchParams;['q','c','s','sort'].forEach(k=>st[k]
 function go(push,keep){if(!keep)st.p=1;const u=url();if(u!==(location.hash||'#'))push?location.hash=u:location.replace(u);draw()}
 function load(){const p=new URLSearchParams(location.hash.slice(1));st.p=Math.max(1,parseInt(p.get('p'))||1);const s=p.get('s')||'';st.s=TOP[s]?s:'';st.c=st.s?TOP[s]:CAT.some(x=>x[0]===p.get('c'))?p.get('c'):'';st.q=p.get('q')||'';st.sort=['new','old'].includes(p.get('sort'))?p.get('sort'):'';FG.forEach(([k,,o])=>st[k]=new Set((p.get(k)||'').split(',').filter(v=>o?o.some(x=>x[0]===v):DATA.some(d=>v&&d.city===v))));$('#q').value=st.q;$('#sort').value=st.sort;draw()}
 const clearF=()=>FG.forEach(([k])=>st[k].clear());
-$('#hot').innerHTML=['鍋子','保溫杯','拖鞋','包包','洗髮精','櫃子'].map(x=>`<button data-q="${x}">${x}</button>`).join('');
-document.onclick=e=>{const D=e.target.closest('dialog');if(D&&e.target===D)return D.close();const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-if(x.q){st.c=st.s='';st.q=$('#q').value=x.q;go(1);toList()}
+// 搜尋欄下方：自己最近搜過的詞，只存在這個瀏覽器，不會傳出去。還沒搜過就放預設的詞
+const FIX=['鍋子','保溫杯','拖鞋','包包','洗髮精','櫃子'],RK='recentQ';
+const recent=()=>{try{const a=JSON.parse(localStorage.getItem(RK));return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,6):[]}catch(e){return []}};
+const hot=()=>{const L=recent();$('#hot').innerHTML=(L.length?'<span id="hl">最近搜尋</span>':'')+`<div class="hs"${L.length?' role="group" aria-labelledby="hl"':''}>${(L.length?L:FIX).map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`+(L.length?'<button id="hx" aria-label="清除最近搜尋">清除</button>':'')};
+// 按搜尋、停下來看結果，或點進店家才記下來；找不到東西的詞不記
+let nt;const note=()=>{clearTimeout(nt);const x=st.q.trim(),q=clean();if(!q||x.length>20||!DATA.some(d=>hits(d,q,'','').length))return;const L=recent();if(L[0]===x)return;try{localStorage.setItem(RK,JSON.stringify([x,...L.filter(y=>norm(y)!==norm(x))].slice(0,6)))}catch(e){}hot()};
+hot();
+document.onclick=e=>{if(e.target.closest('.card a'))note();const D=e.target.closest('dialog');if(D&&e.target===D)return D.close();const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+if(x.q){st.c=st.s='';st.q=$('#q').value=x.q;go(1);note();toList()}
+else if(b.id==='hx'){try{localStorage.removeItem(RK)}catch(e){}hot();$('#hot button').focus({preventScroll:true})}
 else if(x.c!==undefined){st.c=x.c;st.s='';go(1);const a=$('#cats [aria-pressed=true]');$('#cats').scrollTo({left:a.offsetLeft-$('#cats').clientWidth/2+a.clientWidth/2})}
 else if(x.s!==undefined){st.s=x.s;go(1)}
 else if(x.pg){st.p=+x.pg;go(1,1);$('.bar').scrollIntoView();$('#t').focus({preventScroll:true})}
@@ -201,11 +210,11 @@ else if(x.cf!==undefined){clearF();go()}
 else if(b.id==='see'||b.className==='x2')$('#sheet').close();
 };
 document.onchange=e=>{const f=e.target.dataset.f;if(f){st[f][e.target.checked?'add':'delete'](e.target.value);go()}else if(e.target.id==='sort'){st.sort=e.target.value;go()}};
-let qt;const typed=()=>{clearTimeout(qt);if(st.q!==$('#q').value){st.q=$('#q').value;go()}};
+let qt;const typed=()=>{clearTimeout(qt);if(st.q!==$('#q').value){clearTimeout(nt);nt=setTimeout(note,2500);st.q=$('#q').value;go()}};
 $('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(typed,180)};
 // 小螢幕按搜尋後收起鍵盤，並捲到結果，不然結果會在畫面外
 const toList=()=>{const t=$('#t');if(t.getBoundingClientRect().top>innerHeight*.6)$('#cats').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){typed();if(matchMedia('(pointer:coarse)').matches)$('#q').blur();toList()}};
+$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){typed();note();if(matchMedia('(pointer:coarse)').matches)$('#q').blur();toList()}};
 onscroll=()=>{$('#up').hidden=scrollY<1200};
 onhashchange=()=>{if((location.hash||'#')!==url())load()};
 load();
