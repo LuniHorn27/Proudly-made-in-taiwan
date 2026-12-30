@@ -111,7 +111,7 @@ body{overflow-wrap:anywhere}.bar h2{min-width:0}.chips button{min-height:44px;ma
 @media(max-width:500px){.hero>svg{height:20.7vw}.hero .find{padding-bottom:calc(20.7vw + 12px)}}
 .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:48px}.pager:empty{display:none}.pager p{flex:0 0 100%;text-align:center;color:var(--sub);margin-bottom:4px}.pager button{min-width:44px;min-height:44px;padding:0 10px;border:1px solid #b9c0c6;border-radius:4px;background:#fff}.pager button:hover{border-color:var(--ac);color:var(--ac)}.pager [aria-current]{background:var(--ac);border-color:var(--ac);color:#fff!important;font-weight:700}.pager .pn2{padding:0 18px;font-weight:700}.pager i{font-style:normal;color:var(--sub)}
 .pager i{min-width:44px;text-align:center}.pager button:disabled{color:#767d84;background:#f4f6f6;border-color:var(--line);cursor:default}@media(min-width:960px){.pager{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}}
-@media(max-width:760px){.pager{gap:8px 4px}.pager::after{content:'';flex:0 0 100%;margin-top:-8px}.pager .pn2{order:1;flex:0 1 calc(50% - 2px);max-width:220px}.pager i,.pager [data-pg]:not(.pn2){flex:0 0 min(44px,calc((100% - 24px)/7));min-width:0;padding:0}}
+@media all{.pager.nr{gap:8px 4px}.pager.nr::after{content:'';flex:0 0 100%;margin-top:-8px}.pager.nr .pn2{order:1;flex:0 1 calc(50% - 2px);max-width:220px}.pager.nr i,.pager.nr [data-pg]:not(.pn2){flex:0 0 min(44px,calc((100% - 24px)/7));min-width:0;padding:0}}
 #up{position:fixed;right:16px;bottom:16px;z-index:5;min-height:44px;padding:0 16px;border:1px solid #7b848c;border-radius:22px;background:#fff;font-weight:700;box-shadow:0 2px 8px #1f232826}#up[hidden]{display:none}footer{padding-bottom:84px}
 #t:focus{outline:0}
 /* 沒有結果時不用選每頁幾家；沒有勾篩選時，篩選按鈕和關鍵字標籤也收起來 */
@@ -230,7 +230,9 @@ const noCity=()=>count('city',st.c,st.s,d=>!d.city);
 const none=(q,raw,where)=>{const all=q&&(st.c||filtered())?DATA.filter(d=>hits(d,q,'','').length).length:0,F=!q&&filtered()?count('*',st.c,st.s):0,G=q&&!all?guess(q):[];
 return `<li class="none"><p>${all?`${where||'這些條件下'}沒有「${raw}」，但全部商品裡有 ${all} 家。`:q?`目前收錄的店家裡，還沒有符合「${raw}」的。`:'這些條件下沒有店家。'}${G.length?'你是不是要找：':''}</p>${all?`<button data-wide>看這 ${all} 家店</button>`:''}${G.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}${F?`<button data-cf>只清除篩選</button>`:''}<button data-home>看全部店家</button>${q&&!all&&!G.length?`<p class="try">或看看這些商品：</p>${FIX.map(x=>`<button data-q="${x}">${x}</button>`).join('')}`:''}</li>`};
 const filtered=()=>FG.some(([k])=>st[k].size);
-const PH=matchMedia('(max-width:760px)');PH.onchange=()=>draw();
+// 列表區放不下 9 格頁碼加上一頁、下一頁（約 660px）時改用手機排法
+const narrow=()=>$('#grid').clientWidth<670;
+new ResizeObserver(()=>{if(draw.n!==undefined&&draw.n!==narrow())draw()}).observe($('#grid'));
 function draw(){const q=clean(),sh=[...st.q.trim()],raw=esc(sh.length>14?sh.slice(0,13).join('')+'…':sh.join(''));
 const act=document.activeElement,key=act&&(act.dataset.f?`[data-f="${act.dataset.f}"][value="${act.value}"]`:act.dataset.c!==undefined?`#cats [data-c="${act.dataset.c}"]`:act.dataset.s!==undefined?`[data-s="${act.dataset.s}"]`:'');
 const cs=CAT.filter(([c])=>c===st.c||count('',c,''));
@@ -254,7 +256,8 @@ const key2=[mark,...show.map(x=>x.i)].join();
 if(key2!==draw.k){draw.k=key2;
 $('#grid').innerHTML=show.map(card).join('')||none(q,raw,where)}
 // 頁碼固定 9 格（手機 7 格），換頁時按鈕位置不會跳
-const S=PH.matches?7:9,k=(S-5)/2,all=pages<=S,head=st.p<=k+3,tail=st.p>=pages-k-2,lo=all||head?1:tail?pages-S+3:st.p-k,hi=all?pages:head?S-2:tail?pages:st.p+k,nums=[...new Set([1,...Array.from({length:hi-lo+1},(_,i)=>lo+i),pages])];
+const S=(draw.n=narrow())?7:9,k=(S-5)/2,all=pages<=S,head=st.p<=k+3,tail=st.p>=pages-k-2,lo=all||head?1:tail?pages-S+3:st.p-k,hi=all?pages:head?S-2:tail?pages:st.p+k,nums=[...new Set([1,...Array.from({length:hi-lo+1},(_,i)=>lo+i),pages])];
+$('#pager').classList.toggle('nr',draw.n);
 $('#pager').innerHTML=pages<2?'':`<p>第 ${from+1} 到 ${from+show.length} 家，共 ${r.length} 家</p><button class="pn2" data-pg="${st.p-1}"${st.p>1?'':' disabled'}>上一頁</button>${nums.map((n,i)=>(i&&n-nums[i-1]>1?'<i>…</i>':'')+`<button data-pg="${n}" aria-label="第 ${n} 頁"${n===st.p?' aria-current="page"':''}>${n}</button>`).join('')}<button class="pn2" data-pg="${st.p+1}"${st.p<pages?'':' disabled'}>下一頁</button>`;
 if(key&&document.activeElement===document.body){const e=($('#sheet').open?$('#sheet'):document).querySelector(key);if(e)e.focus({preventScroll:true})}}
 // 條件寫進網址，按上一頁可以回到前一個分類，也能把篩選結果傳給別人
