@@ -1,5 +1,21 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head>
+<script>
+  // 自己人用的開關：網址加 ?ga=off，這台裝置就不計入 Google 統計；?ga=on 恢復。要放在載入 Google 代碼之前
+  (function(){
+    var m=/[?&]ga=(on|off)(?=&|$)/.exec(location.search),v=m&&m[1],off=v==='off',saved=true;
+    try{if(v==='off')localStorage.setItem('ga_off','1');if(v==='on')localStorage.removeItem('ga_off');if(!v)off=localStorage.getItem('ga_off')==='1'}catch(e){saved=false}
+    if(off)window['ga-disable-G-WWB5HRHDXM']=true;
+    if(!v)return;
+    history.replaceState(null,'',location.pathname+location.search.replace(/([?&])ga=(on|off)(&|$)/,function(_,a,b,c){return c?a:''})+location.hash); // 拿掉開關，免得網址被分享出去
+    document.addEventListener('DOMContentLoaded',function(){
+      var d=document.createElement('div');d.setAttribute('role','status');
+      d.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:99;max-width:400px;margin:auto;padding:14px 18px;border-radius:10px;background:#1f2328;color:#fff;font-size:1rem;line-height:1.5;text-align:center';
+      d.textContent=!saved?'這個瀏覽器無法記住設定，請關掉無痕模式再試一次':off?'這台裝置的瀏覽不會計入統計':'已恢復統計這台裝置的瀏覽';
+      document.body.appendChild(d);setTimeout(function(){d.remove()},8000);
+    });
+  })();
+</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M677VJFS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
