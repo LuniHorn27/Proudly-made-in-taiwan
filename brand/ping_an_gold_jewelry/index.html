@@ -15,13 +15,20 @@
       document.body.appendChild(d);setTimeout(function(){d.remove()},8000);
     });
   })();
+  // 分享連結的來源標記：?s=threads（KE 的貼文）、?s=brand（給店家的連結）、?s=share（訪客按分享）。其他值不理會，也不會送出
+  var srcTag='';
+  (function(){
+    var m=/[?&]s=(threads|brand|share)(?=&|$)/.exec(location.search);if(!m)return;
+    srcTag='?utm_source='+m[1]+'&utm_medium='+(m[1]==='threads'?'social':'referral');
+    try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])s=(threads|brand|share)(&|$)/,function(_,a,b,c){return c?a:''})+location.hash)}catch(e){} // 拿掉標記，免得客人複製網址時一起帶走
+  })();
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M677VJFS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   // 網址 # 後面有客人的搜尋字，送出前拿掉；不開廣告用途
-  gtag('set', {page_location: location.origin + location.pathname, allow_google_signals: false, allow_ad_personalization_signals: false});
+  gtag('set', {page_location: location.origin + location.pathname + srcTag, allow_google_signals: false, allow_ad_personalization_signals: false});
   // 從舊連結轉過來的，補上原本的來源
   try{var from=sessionStorage.getItem('from');if(from){sessionStorage.removeItem('from');gtag('set', {page_referrer: from})}}catch(e){}
   gtag('js', new Date());
@@ -64,7 +71,7 @@ footer{border-top:1px solid #dfe2e5;margin-top:56px;padding:24px 0 40px;color:#5
 <h2>同類的其他店家</h2><ul class="sm"><li><a href="../cianjewelry_tw/"><img class="lg" src="../../logos/cianjewelry_tw.jpg" width="198" height="198" alt="" loading=lazy><span><b>黔 CIAN Jewelry</b><i>寵物鼻紋銀飾</i></span></a></li><li><a href="../henryandeddy/"><span class="lg tx" aria-hidden="true">Henry and Eddy</span><span><b>Henry and Eddy</b><i>訂製婚戒</i></span></a></li><li><a href="../mangongart/"><img class="lg" src="../../logos/mangongart.jpg" width="198" height="198" alt="" loading=lazy><span><b>慢工金工</b><i>銀與 K 金飾品</i></span></a></li></ul><a class="all" href="../../">看全部店家</a></main>
 <footer><div class="w"><p><b>關於本站</b>本站是個人整理的台灣製造品牌資訊，與所列店家沒有合作、代理或贊助關係。店名和商標屬於各店家，只用來指出是哪一家店。本站用 Google Analytics 統計瀏覽人次、分類和店家的點擊，不會傳送你輸入的搜尋字。</p><p><b>產地說明</b>產地說明依店家官網、商品頁、公開貼文或媒體報導整理，本站沒有實地查驗；部分店家也賣非台灣製商品，購買前請以商品標示和店家說明為準。</p><p><b>更正或下架</b>店家如需更正或下架，請寄信到 <a href="mailto:hello@proudlymit.com">hello@proudlymit.com</a>。資料整理日期：2026 年 12 月。</p><p><b>品牌 logo</b>各品牌 logo 的著作權和商標權屬於原品牌或權利人，本站只用來標示品牌，不代表合作或認證。店家不希望顯示時，請寄信到同一個信箱，我們會移除。</p></div></footer>
 <script>
-const N="平安金飾",U="https://proudlymit.com/brand/ping_an_gold_jewelry/",ga=(...a)=>window.gtag&&gtag('event',...a),B=document.getElementById('sh');
+const N="平安金飾",U="https://proudlymit.com/brand/ping_an_gold_jewelry/?s=share",ga=(...a)=>window.gtag&&gtag('event',...a),B=document.getElementById('sh');
 ga('view_shop',{shop_name:N});
 document.querySelectorAll('[data-t]').forEach(a=>a.onclick=()=>ga('select_shop',{shop_name:N,link_type:a.dataset.t}));
 B.onclick=()=>{ga('share_shop',{shop_name:N});if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:N,url:U}).catch(()=>{});const ok=()=>{B.textContent='已複製連結';setTimeout(()=>B.textContent='分享這家店',2000)};navigator.clipboard?navigator.clipboard.writeText(U).then(ok,()=>prompt('複製這個連結',U)):prompt('複製這個連結',U)};

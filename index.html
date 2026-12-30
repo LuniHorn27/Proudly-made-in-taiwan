@@ -15,13 +15,20 @@
       document.body.appendChild(d);setTimeout(function(){d.remove()},8000);
     });
   })();
+  // 分享連結的來源標記：?s=threads（KE 的貼文）、?s=brand（給店家的連結）、?s=share（訪客按分享）。其他值不理會，也不會送出
+  var srcTag='';
+  (function(){
+    var m=/[?&]s=(threads|brand|share)(?=&|$)/.exec(location.search);if(!m)return;
+    srcTag='?utm_source='+m[1]+'&utm_medium='+(m[1]==='threads'?'social':'referral');
+    try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])s=(threads|brand|share)(&|$)/,function(_,a,b,c){return c?a:''})+location.hash)}catch(e){} // 拿掉標記，免得客人複製網址時一起帶走
+  })();
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M677VJFS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   // 網址 # 後面有客人的搜尋字，送出前拿掉；不開廣告用途
-  gtag('set', {page_location: location.origin + location.pathname, allow_google_signals: false, allow_ad_personalization_signals: false});
+  gtag('set', {page_location: location.origin + location.pathname + srcTag, allow_google_signals: false, allow_ad_personalization_signals: false});
   // 從舊連結轉過來的，補上原本的來源
   try{var from=sessionStorage.getItem('from');if(from){sessionStorage.removeItem('from');gtag('set', {page_referrer: from})}}catch(e){}
   gtag('js', new Date());
@@ -265,7 +272,7 @@ let nt;const note=()=>{clearTimeout(nt);const x=st.q.trim(),q=clean();if(!q||x.l
 hot();
 // Google Analytics 事件：點了哪個分類、哪家店。不送搜尋字
 document.onclick=e=>{const sc=e.target.closest('.card a');if(sc)ga('select_shop',{shop_name:sc.closest('.card').querySelector('h3').textContent,link_type:sc.closest('h3')?'page':sc.classList.contains('to')?'main':'threads'});if(e.target.closest('.card a'))note();const D=e.target.closest('dialog');if(D&&e.target===D)return D.close();const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-if(x.b){const u='https://proudlymit.com/brand/'+encodeURIComponent(x.b)+'/',n=b.closest('.card').querySelector('h3').textContent;ga('share_shop',{shop_name:n});if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:n,url:u}).catch(()=>{});else{const ok=()=>{b.textContent='已複製連結';setTimeout(()=>b.textContent='分享',2000)};navigator.clipboard?navigator.clipboard.writeText(u).then(ok,()=>prompt('複製這個連結',u)):prompt('複製這個連結',u)}}
+if(x.b){const u='https://proudlymit.com/brand/'+encodeURIComponent(x.b)+'/?s=share',n=b.closest('.card').querySelector('h3').textContent;ga('share_shop',{shop_name:n});if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:n,url:u}).catch(()=>{});else{const ok=()=>{b.textContent='已複製連結';setTimeout(()=>b.textContent='分享',2000)};navigator.clipboard?navigator.clipboard.writeText(u).then(ok,()=>prompt('複製這個連結',u)):prompt('複製這個連結',u)}}
 else if(x.q){st.c=st.s='';st.q=$('#q').value=x.q;go(1);note();toList()}
 else if(b.id==='hx'){try{localStorage.removeItem(RK)}catch(e){}hot();$('#hot button').focus({preventScroll:true})}
 else if(x.c!==undefined){ga('select_category',{category:x.c||'全部'});st.c=x.c;st.s='';go(1);tab()}
