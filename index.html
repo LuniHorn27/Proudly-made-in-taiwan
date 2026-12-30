@@ -37,7 +37,7 @@ h1{font-weight:700;font-size:2.1rem;line-height:1.3;margin-bottom:18px}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bd{padding-top:14px;display:flex;flex-direction:column;flex:1}
 .bd h3{font-size:1.2rem;line-height:1.4}.tags{margin:4px 0 6px}.tags li{display:inline}.tags li+li::before{content:"、";color:#1f2328;font-weight:400}.tags .hit{color:var(--ac);font-weight:700}
-.ft,.mk{color:var(--sub);font-size:.94rem}.mk.part{color:#9a3412}
+.ft,.mk{color:var(--sub);font-size:.94rem}
 .act{display:flex;gap:10px;margin-top:auto;padding-top:14px}.act>*{min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #7b848c;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;background:#fff}.act a{background:var(--ac);border-color:var(--ac);color:#fff}
 .act{padding-top:12px}
 .none{grid-column:1/-1;padding:16px 0 40px}.none p{margin-bottom:14px}.none{display:flex;flex-wrap:wrap;gap:10px}.none p{flex:0 0 100%}.none button{min-height:44px;border:1px solid #7b848c;background:#fff;border-radius:4px;padding:0 16px;font-weight:700}
@@ -74,7 +74,7 @@ body{overflow-wrap:anywhere}.bar h2{min-width:0}.chips button{min-height:44px;ma
 /* 店家卡片：重點都寫在卡片上，點卡片到店家頁，按「官網」直接離開到店家網站 */
 .grid{gap:20px}.card{position:relative;padding:18px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .card h3{font-size:1.15rem;line-height:1.4}.card h3 a{text-decoration:none}.card h3 a::after{content:"";position:absolute;inset:0;border-radius:8px}.card h3 a:focus-visible{outline:0}.card:has(h3 a:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
-.card .bd{padding-top:12px;gap:4px}.card .tags{margin:0;font-weight:700}.card .tags .hit{background:#e8f0ed}.fe{line-height:1.65}.card .mk{margin-top:4px}.card .mk.part{color:#9a3412}
+.card .bd{padding-top:12px;gap:4px}.card .tags{margin:0;font-weight:700}.card .tags .hit{background:#e8f0ed}.fe{line-height:1.65}.card .mk{margin-top:4px}
 .go{display:flex;gap:18px;margin-top:auto}.go>*{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:-12px}.go svg{width:14px;height:14px}.go a{position:relative;z-index:1;color:var(--sub);text-decoration:none}.go .to{color:var(--ac);font-weight:700}.go a:hover{color:var(--ac);text-decoration:underline;text-underline-offset:4px}
 @media(hover:hover){.card:hover{border-color:var(--ac)}.card:hover h3{text-decoration:underline;text-underline-offset:4px;color:var(--ac)}}
 /* 品牌 logo：原樣縮放，不裁切、不變色。找不到 logo 的店放店名文字 */
@@ -200,7 +200,7 @@ const ch=FG.flatMap(([k,,o])=>[...st[k]].map(v=>`<button data-rm="${k}" data-v="
 $('#fbtn').textContent=ch.length?`篩選（${ch.length}）`:'篩選';
 $('#chips').innerHTML=(q?`<button data-rm="q" aria-label="移除關鍵字：${raw}">「${raw}」</button>`:'')+ch.join('')+(ch.length+(q?1:0)>1?'<button class="clr" data-clr>全部清除</button>':'');
 const mark=q||st.s;
-const card=({d,h})=>{const g=goes(d);return `<li class="card">${pic(d)}<div class="hd"><h3><a href="${page(d)}">${d.name}</a></h3><p class="ft">${[d.city&&place(d),d.since&&d.since+' 年創立',d.made&&'可訂製'].filter(Boolean).map((x,i,a)=>`<span>${x}${i<a.length-1?'、':''}</span>`).join('')}</p></div><div class="bd"><ul class="tags">${[...h,...d.items.filter(p=>!h.includes(p))].map(p=>`<li${mark&&h.includes(p)&&(!q||q.split(/\s+/).some(x=>word(p,x)))?' class="hit"':''}>${p[0]}</li>`).join('')}</ul><p class="fe">${d.feature}</p>${d.see?`<p class="ft">看實品：${d.see}</p>`:''}<p class="mk${d.part?' part':''}">產地：${d.mark}${d.note?'。'+d.note:''}</p><p class="go"><a class="to" href="${d.site||d.shop}" target="_blank" rel="noopener" aria-label="${d.name}的${g}">${g}<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 2H2v10h10V9M8 2h4v4M12 2 6.5 7.5"/></svg></a>${d.threads&&g!=='Threads'?`<a href="https://www.threads.com/${d.threads}" target="_blank" rel="noopener" aria-label="${d.name}的 Threads">Threads</a>`:''}<button class="sh" data-b="${esc(shopId(d))}" aria-label="分享${esc(d.name)}的連結">分享</button></p></div></li>`};
+const card=({d,h})=>{const g=goes(d);return `<li class="card">${pic(d)}<div class="hd"><h3><a href="${page(d)}">${d.name}</a></h3><p class="ft">${[d.city&&place(d),d.since&&d.since+' 年創立',d.made&&'可訂製'].filter(Boolean).map((x,i,a)=>`<span>${x}${i<a.length-1?'、':''}</span>`).join('')}</p></div><div class="bd"><ul class="tags">${[...h,...d.items.filter(p=>!h.includes(p))].map(p=>`<li${mark&&h.includes(p)&&(!q||q.split(/\s+/).some(x=>word(p,x)))?' class="hit"':''}>${p[0]}</li>`).join('')}</ul><p class="fe">${d.feature}</p>${d.see?`<p class="ft">看實品：${d.see}</p>`:''}<p class="mk">產地：${d.mark}${d.note?'。'+d.note:''}</p><p class="go"><a class="to" href="${d.site||d.shop}" target="_blank" rel="noopener" aria-label="${d.name}的${g}">${g}<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 2H2v10h10V9M8 2h4v4M12 2 6.5 7.5"/></svg></a>${d.threads&&g!=='Threads'?`<a href="https://www.threads.com/${d.threads}" target="_blank" rel="noopener" aria-label="${d.name}的 Threads">Threads</a>`:''}<button class="sh" data-b="${esc(shopId(d))}" aria-label="分享${esc(d.name)}的連結">分享</button></p></div></li>`};
 const key2=[mark,...show.map(x=>x.i)].join();
 if(key2!==draw.k){draw.k=key2;
 $('#grid').innerHTML=show.map(card).join('')||none(q,raw,where)}
